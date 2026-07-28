@@ -1,0 +1,6 @@
+{
+  "name": "Sri Lankan Bus Transport Portal",
+  "description": "View and manage Sri Lankan bus routes, schedules, live real-time GPS tracking, delay alerts, and online ticket booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
