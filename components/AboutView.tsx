@@ -56,7 +56,7 @@ export default function AboutView({ onNavTab }: AboutViewProps) {
 
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-1 shadow-xl">
             <p className="text-3xl sm:text-4xl font-black text-emerald-400">5,000+</p>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Travelers</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Passengers</p>
             <p className="text-[11px] text-slate-500">Digital Seat Reservations</p>
           </div>
 
@@ -76,7 +76,7 @@ export default function AboutView({ onNavTab }: AboutViewProps) {
         {/* Our Core Pillars Section */}
         <div className="space-y-6">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-black text-white">Why Sri Lankan Travelers Rely on LankaExpress</h2>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">Why Sri Lankan Passengers Rely on LankaExpress</h2>
             <p className="text-xs sm:text-sm text-slate-400">
               Built specifically for daily commuters, long-distance travelers, and tourists exploring the island.
             </p>

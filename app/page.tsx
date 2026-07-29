@@ -460,7 +460,7 @@ export default function Home() {
                       Why Travel with LankaExpress
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-                      Built for Modern Sri Lankan Travelers
+                      Built for Modern Sri Lankan Passengers
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-400">
                       Experience comfortable, punctual bus travel across Sri Lanka&apos;s cities, mountain passes, and expressways.
