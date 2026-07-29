@@ -67,7 +67,7 @@ const LUXURY_SLIDES: LuxurySlide[] = [
     routeTitle: 'Colombo Fort (Bastian Mawatha) ↔ Kandy',
     description:
       'Punctual hourly intercity AC departures winding through Kadugannawa Pass incline with panoramic window vistas and digital seat reservation.',
-    imageUrl: '/images/sri_lanka_express_bus_1785162593922.jpg',
+    imageUrl: '/images/sltb_red_bus.jpg',
     bgStyle: 'cyber-dark',
     specs: {
       operator: 'SLTB Central Expressway Division',
@@ -86,7 +86,7 @@ const LUXURY_SLIDES: LuxurySlide[] = [
     routeTitle: 'Colombo ↔ Nuwara Eliya & Badulla',
     description:
       'Glide through mist-covered tea plantations in air-conditioned luxury coaches built specifically for smooth mountain curve navigation.',
-    imageUrl: '/images/sri_lanka_mountain_bus_1785162610541.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1600',
     bgStyle: 'emerald-hills',
     specs: {
       operator: 'Central Province Intercity Lines',
@@ -105,7 +105,7 @@ const LUXURY_SLIDES: LuxurySlide[] = [
     routeTitle: 'Colombo ↔ Jaffna Central Terminal',
     description:
       'Overnight express sleeper seating coach equipped with personal LED reading lamps, blanket service, and non-stop highway transit.',
-    imageUrl: '/images/sri_lanka_night_coach.jpg',
+    imageUrl: '/images/sri_lanka_provincial_bus.jpg',
     bgStyle: 'royal-indigo',
     specs: {
       operator: 'Jaffna Express Luxury Lines',

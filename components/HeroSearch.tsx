@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   MapPin,
   Calendar,
@@ -10,13 +10,35 @@ import {
   Zap,
   Shield,
   Clock,
-  Compass,
   ChevronRight,
   Filter,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { SRI_LANKA_CITIES, BUS_CATEGORIES } from '@/lib/busData';
 import { useLanguage } from '@/lib/LanguageContext';
+
+const HERO_SLIDES = [
+  {
+    url: '/images/sri_lanka_provincial_bus.jpg',
+    title: 'Central Highlands Waterfall & Mountain Pass Express',
+    subtitle: 'Kandy - Ella - Nuwara Eliya Scenic Mountain Highway',
+  },
+  {
+    url: '/images/sltb_red_bus.jpg',
+    title: 'SLTB National Red Bus (Ashok Leyland)',
+    subtitle: 'Official Sri Lanka Transport Board Hill Country Fleet',
+  },
+  {
+    url: '/images/sri_lanka_luxury_bus.jpg',
+    title: 'E01/E03 Southern Expressway Luxury Coach',
+    subtitle: 'Colombo - Galle - Matara Highway Service',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1600',
+    title: 'Ramboda & Laxapana Waterfall Luxury Express Coach',
+    subtitle: 'Colombo - Hatton - Ella Scenic Rainforest Waterfall Route',
+  },
+];
 
 interface HeroSearchProps {
   onSearchSubmit: (from: string, to: string, date: string, category: string, highwayOnly: boolean) => void;
@@ -34,6 +56,16 @@ export default function HeroSearch({ onSearchSubmit, onQuickRouteSelect }: HeroS
   const [category, setCategory] = useState('all');
   const [highwayOnly, setHighwayOnly] = useState(false);
 
+  // Background Slider State
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleSwapCities = () => {
     const temp = fromCity;
     setFromCity(toCity);
@@ -45,17 +77,30 @@ export default function HeroSearch({ onSearchSubmit, onQuickRouteSelect }: HeroS
     onSearchSubmit(fromCity, toCity, date, category, highwayOnly);
   };
 
+  const activeSlideData = HERO_SLIDES[currentSlide];
+
   return (
-    <div className="relative bg-slate-900 text-white pt-8 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Background Hero Banner Image with Overlay */}
-      <div className="absolute inset-0 z-0 opacity-25">
-        <img
-          src="/images/sri_lanka_express_bus_1785162593922.jpg"
-          alt="Sri Lanka Highway Express Bus"
-          className="w-full h-full object-cover object-center filter saturate-120"
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/80 to-slate-950/60" />
+    <div className="relative bg-slate-950 text-white pt-8 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      {/* Background Hero Banner Image Slider */}
+      <div className="absolute inset-0 z-0">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSlide}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 0.8, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.9, ease: 'easeInOut' }}
+            className="absolute inset-0"
+          >
+            <img
+              src={activeSlideData.url}
+              alt={activeSlideData.title}
+              className="w-full h-full object-cover object-center filter saturate-130 brightness-110"
+              referrerPolicy="no-referrer"
+            />
+          </motion.div>
+        </AnimatePresence>
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/30" />
       </div>
 
       {/* Decorative Glow Circles */}
@@ -63,21 +108,6 @@ export default function HeroSearch({ onSearchSubmit, onQuickRouteSelect }: HeroS
       <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full filter blur-3xl pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Animated Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="flex items-center justify-center mb-4"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-sky-500/30 text-sky-300 text-xs font-semibold shadow-inner">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin" style={{ animationDuration: '4s' }} />
-            <span>National Transit Commission (NTC) Express & SLTB Network</span>
-            <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span className="hidden sm:inline-block text-emerald-300 font-bold">2026 Timetables Updated</span>
-          </div>
-        </motion.div>
-
         {/* Headline */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -224,57 +254,25 @@ export default function HeroSearch({ onSearchSubmit, onQuickRouteSelect }: HeroS
             </div>
           </form>
 
-          {/* Quick Route Shortcut Chips */}
-          <div className="mt-5 pt-4 border-t border-slate-700/60 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1">
-              <Compass className="w-3.5 h-3.5 text-sky-400" /> {t('popularRoutes')}:
-            </span>
-
-            <button
-              onClick={() => {
-                setFromCity('Colombo');
-                setToCity('Galle');
-                onQuickRouteSelect('Colombo', 'Galle');
-              }}
-              className="px-3 py-1 rounded-full bg-sky-900/40 hover:bg-sky-800/80 border border-sky-700/50 text-sky-200 text-xs font-medium transition-colors"
-            >
-              Colombo ↔ Galle (Highway)
-            </button>
-
-            <button
-              onClick={() => {
-                setFromCity('Colombo');
-                setToCity('Kandy');
-                onQuickRouteSelect('Colombo', 'Kandy');
-              }}
-              className="px-3 py-1 rounded-full bg-emerald-900/40 hover:bg-emerald-800/80 border border-emerald-700/50 text-emerald-200 text-xs font-medium transition-colors"
-            >
-              Colombo ↔ Kandy (A1)
-            </button>
-
-            <button
-              onClick={() => {
-                setFromCity('Colombo');
-                setToCity('Jaffna');
-                onQuickRouteSelect('Colombo', 'Jaffna');
-              }}
-              className="px-3 py-1 rounded-full bg-indigo-900/40 hover:bg-indigo-800/80 border border-indigo-700/50 text-indigo-200 text-xs font-medium transition-colors"
-            >
-              Colombo ↔ Jaffna (Night Express)
-            </button>
-
-            <button
-              onClick={() => {
-                setFromCity('Colombo');
-                setToCity('Nuwara Eliya');
-                onQuickRouteSelect('Colombo', 'Nuwara Eliya');
-              }}
-              className="px-3 py-1 rounded-full bg-amber-900/40 hover:bg-amber-800/80 border border-amber-700/50 text-amber-200 text-xs font-medium transition-colors"
-            >
-              Colombo ↔ Nuwara Eliya
-            </button>
-          </div>
+          {/* End of search form */}
         </motion.div>
+
+        {/* Auto-Slide Progress Dots Bar */}
+        <div className="flex items-center justify-center gap-2 mt-5 z-10 relative">
+          {HERO_SLIDES.map((slide, idx) => (
+            <button
+              key={slide.title}
+              type="button"
+              onClick={() => setCurrentSlide(idx)}
+              className={`h-2 rounded-full transition-all duration-500 ${
+                idx === currentSlide
+                  ? 'w-8 bg-sky-400 shadow-sm shadow-sky-400/50'
+                  : 'w-2 bg-slate-700/80 hover:bg-slate-500'
+              }`}
+              title={slide.title}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

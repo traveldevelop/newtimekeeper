@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type Language = 'en' | 'si' | 'ta';
 
@@ -27,6 +27,8 @@ export interface Translations {
   contactUs: string;
   active: string;
   live: string;
+  themeLight: string;
+  themeDark: string;
 
   // Hero & Search
   heroTitle: string;
@@ -108,7 +110,7 @@ export const translations: Record<Language, Translations> = {
   en: {
     // Topbar & Navbar
     ntcVerified: 'NTC Verified',
-    topbarNotice: 'National Express & SLTB Intercity Bus Portal — Real-time GPS Tracking Active',
+    topbarNotice: 'SRI LANKAN INTER PROVINCIAL BUS DETAILS',
     helpline: 'Expressway Helpline: 1969',
     secureBooking: 'Secure E-Booking',
     brandTitle: 'LankaExpress',
@@ -128,6 +130,8 @@ export const translations: Record<Language, Translations> = {
     contactUs: 'Contact Us',
     active: 'Active',
     live: 'LIVE',
+    themeLight: 'Light Mode',
+    themeDark: 'Dark Mode',
 
     // Hero & Search
     heroTitle: 'Sri Lanka Bus Timetables, GPS Tracking & Seat Booking',
@@ -227,6 +231,8 @@ export const translations: Record<Language, Translations> = {
     contactUs: 'සම්බන්ධ කරගන්න',
     active: 'සක්‍රීයයි',
     live: 'සජීවී',
+    themeLight: 'ආලෝක ප්‍රකාරය',
+    themeDark: 'අඳුරු ප්‍රකාරය',
 
     // Hero & Search
     heroTitle: 'ශ්‍රී ලංකාවේ බස් කාලසටහන්, සජීවී GPS සහ ආසන වෙන්කිරීම',
@@ -326,6 +332,8 @@ export const translations: Record<Language, Translations> = {
     contactUs: 'தொடர்பு கொள்ள',
     active: 'செயலில்',
     live: 'நேரலை',
+    themeLight: 'வெளிச்சப் பயன்முறை',
+    themeDark: 'இருள் பயன்முறை',
 
     // Hero & Search
     heroTitle: 'இலங்கை பஸ் நேர அட்டவணை, GPS கண்காணிப்பு & ஆசன முன்பதிவு',
@@ -413,15 +421,15 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    if (typeof window !== 'undefined') {
-      const savedLang = localStorage.getItem('lanka_express_lang') as Language;
-      if (savedLang && ['en', 'si', 'ta'].includes(savedLang)) {
-        return savedLang;
-      }
+  const [language, setLanguageState] = useState<Language>('en');
+
+  useEffect(() => {
+    const savedLang = localStorage.getItem('lanka_express_lang') as Language;
+    if (savedLang && ['en', 'si', 'ta'].includes(savedLang)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLanguageState(savedLang);
     }
-    return 'en';
-  });
+  }, []);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);

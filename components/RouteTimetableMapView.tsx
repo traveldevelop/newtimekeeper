@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft,
   Clock,
@@ -11,6 +11,8 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   AlertTriangle,
   Ticket,
   Navigation,
@@ -177,6 +179,8 @@ export default function RouteTimetableMapView({
   const [timeFilter, setTimeFilter] = useState<'ALL' | 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [showMap, setShowMap] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
 
   // Active Origin & Destination
   const activeFromCity = isReturnWay ? bus.toCity : bus.fromCity;
@@ -204,6 +208,43 @@ export default function RouteTimetableMapView({
       return true;
     });
   }, [allTrips, timeFilter, searchTerm]);
+
+  const totalPages = Math.ceil(filteredTrips.length / pageSize) || 1;
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedTrips = useMemo(() => {
+    const start = (safeCurrentPage - 1) * pageSize;
+    return filteredTrips.slice(start, start + pageSize);
+  }, [filteredTrips, safeCurrentPage, pageSize]);
+
+  const handleSearchChange = (term: string) => {
+    setSearchTerm(term);
+    setCurrentPage(1);
+  };
+
+  const handleTimeFilterChange = (filter: 'ALL' | 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT') => {
+    setTimeFilter(filter);
+    setCurrentPage(1);
+  };
+
+  const handleDirectionToggle = (returnWay: boolean) => {
+    setIsReturnWay(returnWay);
+    setCurrentPage(1);
+  };
+
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+      setTimeout(() => {
+        document.getElementById('timetable-schedule-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    }
+  };
 
   const toggleTripStops = (tripId: string) => {
     setExpandedTripId((prev) => (prev === tripId ? null : tripId));
@@ -281,18 +322,11 @@ export default function RouteTimetableMapView({
                 <span className="text-xs font-black bg-blue-600 text-white px-3 py-1 rounded-lg">
                   {bus.routeNumber}
                 </span>
-                {bus.highway ? (
+                {bus.highway && (
                   <span className="text-xs font-bold text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-lg border border-amber-500/30 flex items-center gap-1">
                     <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> Expressway Route
                   </span>
-                ) : (
-                  <span className="text-xs font-bold text-slate-300 bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-700">
-                    Main Trunk Highway
-                  </span>
                 )}
-                <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg border border-emerald-500/20">
-                  {bus.operatorType} Service
-                </span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2">
@@ -302,32 +336,50 @@ export default function RouteTimetableMapView({
               </h1>
 
               <p className="text-xs sm:text-sm text-slate-400 font-medium">
-                {bus.operator} • {bus.busModel} • {bus.stops.length || 4} Stage Stops
+                Route {bus.routeNumber} Master Schedule • {activeFromTerminal} to {activeToTerminal} • {bus.stops.length || 4} Intermediate Stage Stops
               </p>
             </div>
 
             {/* Stats Overview Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
-                <p className="text-[10px] font-extrabold text-slate-400 uppercase">Est. Distance</p>
+                <p className="text-[10px] font-extrabold text-slate-400 uppercase">First Bus</p>
                 <p className="text-base font-black text-sky-400 mt-0.5">
-                  {bus.highway ? '120.00 km' : '175.00 km'}
+                  {allTrips[0]?.departureTime || '05:00 AM'}
                 </p>
               </div>
 
               <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
-                <p className="text-[10px] font-extrabold text-slate-400 uppercase">Avg Duration</p>
-                <p className="text-base font-black text-emerald-400 mt-0.5">{bus.duration}</p>
-              </div>
-
-              <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
-                <p className="text-[10px] font-extrabold text-slate-400 uppercase">Standard Fare</p>
-                <p className="text-base font-black text-amber-400 mt-0.5">Rs. {bus.priceLKR}</p>
+                <p className="text-[10px] font-extrabold text-slate-400 uppercase">Last Bus</p>
+                <p className="text-base font-black text-amber-400 mt-0.5">
+                  {allTrips[allTrips.length - 1]?.departureTime || '10:00 PM'}
+                </p>
               </div>
 
               <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
                 <p className="text-[10px] font-extrabold text-slate-400 uppercase">Daily Trips</p>
-                <p className="text-base font-black text-indigo-400 mt-0.5">7 Trips/Day</p>
+                <p className="text-base font-black text-indigo-400 mt-0.5">{allTrips.length} Trips/Day</p>
+              </div>
+
+              <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
+                <p className="text-[10px] font-extrabold text-slate-400 uppercase">Semi Luxury Fare</p>
+                <p className="text-base font-black text-amber-300 mt-0.5">
+                  Rs. {bus.highway ? Math.round(bus.priceLKR * 0.72) : Math.round(bus.priceLKR * 0.80)}
+                </p>
+              </div>
+
+              <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
+                <p className="text-[10px] font-extrabold text-slate-400 uppercase">Luxury AC Fare</p>
+                <p className="text-base font-black text-emerald-300 mt-0.5">
+                  Rs. {bus.priceLKR}
+                </p>
+              </div>
+
+              <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-center">
+                <p className="text-[10px] font-extrabold text-slate-400 uppercase">Est. Distance</p>
+                <p className="text-base font-black text-slate-300 mt-0.5">
+                  {bus.highway ? '120.00 km' : '175.00 km'}
+                </p>
               </div>
             </div>
           </div>
@@ -350,7 +402,7 @@ export default function RouteTimetableMapView({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
                   <button
-                    onClick={() => setIsReturnWay(false)}
+                    onClick={() => handleDirectionToggle(false)}
                     className={`py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${
                       !isReturnWay
                         ? 'bg-sky-500 text-slate-950 shadow-lg shadow-sky-950/50 border border-sky-400'
@@ -364,7 +416,7 @@ export default function RouteTimetableMapView({
                   </button>
 
                   <button
-                    onClick={() => setIsReturnWay(true)}
+                    onClick={() => handleDirectionToggle(true)}
                     className={`py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${
                       isReturnWay
                         ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-950/50 border border-amber-300'
@@ -397,7 +449,7 @@ export default function RouteTimetableMapView({
         </div>
 
         {/* TIMETABLE SCHEDULE LIST SECTION (AT TOP) */}
-        <div className="space-y-4 pt-2">
+        <div className="space-y-4 pt-2" id="timetable-schedule-section">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
@@ -417,7 +469,7 @@ export default function RouteTimetableMapView({
                   type="text"
                   placeholder="Filter by time/bus..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   className="bg-slate-900 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-44"
                 />
               </div>
@@ -427,7 +479,7 @@ export default function RouteTimetableMapView({
                 {(['ALL', 'MORNING', 'AFTERNOON', 'EVENING', 'NIGHT'] as const).map((tf) => (
                   <button
                     key={tf}
-                    onClick={() => setTimeFilter(tf)}
+                    onClick={() => handleTimeFilterChange(tf)}
                     className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
                       timeFilter === tf
                         ? 'bg-sky-500 text-slate-950 font-black'
@@ -448,7 +500,7 @@ export default function RouteTimetableMapView({
             </div>
           ) : (
             <div className="space-y-3">
-              {filteredTrips.map((trip) => {
+              {paginatedTrips.map((trip) => {
                 const isExpanded = expandedTripId === trip.tripId;
 
                 return (
@@ -499,25 +551,30 @@ export default function RouteTimetableMapView({
                         </div>
                       </div>
 
-                      {/* Middle: Bus Info & Operator */}
-                      <div className="lg:border-l lg:border-r border-slate-800 lg:px-6 space-y-1">
-                        <p className="text-sm font-bold text-white line-clamp-1">{trip.operator}</p>
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
-                          <span className="font-mono font-extrabold text-sky-300">{trip.busNumber}</span>
-                          <span>•</span>
-                          <span className="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[11px] font-bold">
-                            {trip.categoryTag}
+                      {/* Middle: Route Number, Expressway & Fare Amount */}
+                      <div className="lg:border-l lg:border-r border-slate-800 lg:px-6 flex flex-wrap items-center gap-2.5">
+                        <span className="text-xs font-black bg-blue-600 text-white px-3 py-1 rounded-lg">
+                          Route {bus.routeNumber}
+                        </span>
+                        {bus.highway ? (
+                          <span className="text-xs font-bold text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded-lg border border-amber-500/30 flex items-center gap-1">
+                            <Zap className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> Expressway
                           </span>
-                          <span>•</span>
-                          <span className="text-emerald-400 font-bold">{trip.availableSeats} seats left</span>
-                        </div>
+                        ) : (
+                          <span className="text-xs font-bold text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">
+                            Normal Highway
+                          </span>
+                        )}
+                        <span className="text-xs font-black text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">
+                          Fare: LKR {trip.fareLKR}
+                        </span>
                       </div>
 
-                      {/* Right: Actions */}
+                      {/* Right: Actions (View Stops only) */}
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => toggleTripStops(trip.tripId)}
-                          className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border ${
+                          className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 border ${
                             isExpanded
                               ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
                               : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
@@ -525,21 +582,12 @@ export default function RouteTimetableMapView({
                           id={`toggle-stops-${trip.tripId}`}
                         >
                           <MapPin className="w-3.5 h-3.5 text-sky-400" />
-                          <span>Stops</span>
+                          <span>View Stops & Fares</span>
                           {isExpanded ? (
                             <ChevronUp className="w-3.5 h-3.5" />
                           ) : (
                             <ChevronDown className="w-3.5 h-3.5" />
                           )}
-                        </button>
-
-                        <button
-                          onClick={() => handleBookTrip(trip)}
-                          className="px-4 py-2.5 rounded-xl bg-[#00c88c] hover:bg-[#00b07b] text-slate-950 font-black text-xs uppercase tracking-wider shadow-md transition-all hover:scale-105 flex items-center gap-1.5"
-                          id={`book-trip-${trip.tripId}`}
-                        >
-                          <Ticket className="w-4 h-4 shrink-0" />
-                          <span>Book (LKR {trip.fareLKR})</span>
                         </button>
                       </div>
                     </div>
@@ -589,6 +637,77 @@ export default function RouteTimetableMapView({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {/* TIMETABLE PAGINATION CONTROLS BAR */}
+          {filteredTrips.length > 0 && (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 shadow-lg">
+              {/* Page count indicator */}
+              <div className="text-xs text-slate-400 font-medium">
+                Showing <span className="font-extrabold text-white">{Math.min((safeCurrentPage - 1) * pageSize + 1, filteredTrips.length)}</span>–
+                <span className="font-extrabold text-white">{Math.min(safeCurrentPage * pageSize, filteredTrips.length)}</span> of{' '}
+                <span className="font-extrabold text-sky-400">{filteredTrips.length}</span> scheduled departures
+              </div>
+
+              {/* Page Number Buttons */}
+              <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                <button
+                  onClick={() => handlePageChange(safeCurrentPage - 1)}
+                  disabled={safeCurrentPage === 1}
+                  className="p-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  aria-label="Previous Page"
+                  id="pagination-prev-btn"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    onClick={() => handlePageChange(pageNum)}
+                    className={`min-w-[36px] h-9 px-3 rounded-xl text-xs font-black transition-all border ${
+                      safeCurrentPage === pageNum
+                        ? 'bg-sky-500 text-slate-950 border-sky-400 shadow-md shadow-sky-950/50'
+                        : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800'
+                    }`}
+                    id={`pagination-page-${pageNum}`}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+
+                <button
+                  onClick={() => handlePageChange(safeCurrentPage + 1)}
+                  disabled={safeCurrentPage === totalPages}
+                  className="p-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  aria-label="Next Page"
+                  id="pagination-next-btn"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Page Size Selector */}
+              <div className="flex items-center gap-2 text-xs text-slate-400">
+                <span className="font-bold">Per Page:</span>
+                <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+                  {[5, 10, 15].map((size) => (
+                    <button
+                      key={size}
+                      onClick={() => handlePageSizeChange(size)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all ${
+                        pageSize === size
+                          ? 'bg-sky-500 text-slate-950 font-black'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                      id={`pagination-size-${size}`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </div>

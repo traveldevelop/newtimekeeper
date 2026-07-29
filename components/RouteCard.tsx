@@ -38,15 +38,33 @@ interface RouteCardProps {
   onSelectBook: (bus: BusRoute) => void;
   onSelectTrack: (bus: BusRoute) => void;
   onSelectTimetable?: (bus: BusRoute) => void;
+  isLoading?: boolean;
 }
 
-export default function RouteCard({ bus, onSelectBook, onSelectTrack, onSelectTimetable }: RouteCardProps) {
+export default function RouteCard({ bus, onSelectBook, onSelectTrack, onSelectTimetable, isLoading }: RouteCardProps) {
   const { t } = useLanguage();
   const [showStopsModal, setShowStopsModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
+  if (isLoading) {
+    return <RouteCardSkeleton />;
+  }
+
+
+  const getRouteBusCount = (routeNum: string) => {
+    if (routeNum.includes('EX')) return 16;
+    if (routeNum === '01') return 34;
+    if (routeNum === '02') return 28;
+    if (routeNum === '08') return 18;
+    if (routeNum === '15') return 24;
+    if (routeNum === '32') return 16;
+    if (routeNum === '48') return 14;
+    if (routeNum === '99') return 22;
+    const num = parseInt(routeNum.replace(/\D/g, ''), 10) || 12;
+    return (num % 18) + 10;
+  };
 
   const getDeepLink = () => {
     if (typeof window !== 'undefined') {
@@ -96,303 +114,97 @@ export default function RouteCard({ bus, onSelectBook, onSelectTrack, onSelectTi
 
   return (
     <>
-      <div className="bg-[#0f172a] border border-slate-800 hover:border-sky-500/40 rounded-2xl p-4 sm:p-5 shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group overflow-hidden w-full">
+      <div className="bg-[#0f172a] border border-slate-800 hover:border-sky-500/50 rounded-2xl p-5 shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group overflow-hidden w-full">
         {/* Top Header Row */}
         <div>
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-black bg-blue-600 text-white px-2.5 py-1 rounded-lg shadow-sm">
-                {bus.routeNumber}
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-black bg-blue-600 text-white px-3 py-1 rounded-lg shadow-sm">
+                Route {bus.routeNumber}
               </span>
 
-              {bus.highway ? (
-                <span className="text-[11px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20 flex items-center gap-1">
-                  <Zap className="w-3 h-3 text-amber-400 fill-amber-400" /> Expressway
-                </span>
-              ) : (
-                <span className="text-[11px] font-bold text-slate-300 bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700">
-                  Main Trunk
+              {bus.highway && (
+                <span className="text-xs font-bold text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20 flex items-center gap-1">
+                  <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" /> Expressway
                 </span>
               )}
             </div>
 
-            {/* Header Right Tools & Rating */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={() => setShowShareModal(true)}
-                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-400 hover:text-sky-300 border border-slate-800 hover:border-sky-500/40 transition-colors flex items-center justify-center shrink-0"
-                title="Share Bus Schedule"
-                id={`share-bus-${bus.id}`}
-              >
-                <Share2 className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                onClick={() => setShowStopsModal(true)}
-                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700 transition-colors flex items-center justify-center shrink-0"
-                title="View Stopover Schedule & Fares"
-                id={`stops-bus-${bus.id}`}
-              >
-                <Info className="w-3.5 h-3.5" />
-              </button>
-
-              <div className="flex items-center gap-1 text-xs font-black text-amber-300 bg-slate-900/90 px-2 py-1 rounded-lg border border-slate-800">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span>{bus.rating}</span>
-              </div>
+            {/* Header Right: Number of Buses on Route */}
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-sky-300 bg-sky-500/10 px-3 py-1 rounded-lg border border-sky-500/25 shrink-0">
+              <Bus className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>{getRouteBusCount(bus.routeNumber)} Buses in Route</span>
             </div>
           </div>
 
-          {/* Operator Badge Line */}
-          <div className="mb-2">
-            <span
-              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border inline-block ${
-                bus.operatorType === 'SLTB'
-                  ? 'bg-rose-950/80 text-rose-300 border-rose-800/60'
-                  : 'bg-emerald-950/80 text-emerald-300 border-emerald-800/60'
-              }`}
-            >
-              {bus.operatorType} Service
-            </span>
-          </div>
-
-          {/* Title & Operator Subtitle */}
-          <h3 className="text-base font-bold text-white tracking-tight group-hover:text-sky-300 transition-colors line-clamp-1">
-            {bus.title}
+          {/* Title - Clean Route Direction */}
+          <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight group-hover:text-sky-300 transition-colors line-clamp-1 mb-4">
+            {bus.fromCity} ↔ {bus.toCity}
           </h3>
-          <p className="text-[11px] text-slate-400 font-medium mb-3 line-clamp-1">
-            {bus.operator} • {bus.busModel}
-          </p>
 
-          {/* Time & Journey Route visual Box */}
-          <div className="bg-[#090d16] rounded-xl p-3 border border-slate-800/90 mb-3.5 grid grid-cols-12 items-center gap-1">
-            {/* Origin */}
-            <div className="col-span-4 space-y-0.5">
-              <p className="text-lg font-black text-white tracking-tight">{bus.departureTime}</p>
-              <p className="text-xs font-bold text-sky-400 truncate">{bus.fromCity}</p>
-              <p className="text-[10px] text-slate-400 truncate">{bus.fromTerminal.split(' ')[0]}</p>
+          {/* First & Last Bus Times, Number of Trips & Duration Box */}
+          <div className="bg-[#090d16] rounded-2xl p-4 border border-slate-800/90 mb-4 grid grid-cols-3 items-center gap-2 text-center">
+            {/* First Bus */}
+            <div className="space-y-1">
+              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">FIRST BUS</p>
+              <p className="text-base sm:text-lg font-black text-sky-400 tracking-tight">{bus.departureTime || '05:00 AM'}</p>
             </div>
 
-            {/* Journey Line Duration */}
-            <div className="col-span-4 flex flex-col items-center justify-center space-y-0.5">
-              <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
-                <Clock className="w-3 h-3 text-slate-400" /> {bus.duration}
+            {/* Daily Trips & Duration */}
+            <div className="flex flex-col items-center justify-center space-y-1 border-x border-slate-800/80 px-2">
+              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">DAILY TRIPS</p>
+              <p className="text-xs sm:text-sm font-black text-indigo-300 tracking-tight whitespace-nowrap">17 Scheduled</p>
+              <span className="text-[11px] font-semibold text-slate-400 flex items-center justify-center gap-1">
+                <Clock className="w-3 h-3 text-slate-400 shrink-0" /> {bus.duration}
               </span>
-              <div className="w-full flex items-center justify-center gap-1 my-0.5 px-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                <div className="h-[2px] w-full bg-emerald-500/70" />
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowStopsModal(true)}
-                className="text-[10px] font-semibold text-sky-400 hover:text-sky-300 text-center transition-colors flex items-center justify-center gap-0.5 group/stops"
-                title="View stopover stages and fares"
-              >
-                <Info className="w-2.5 h-2.5 text-sky-400 group-hover/stops:scale-110 transition-transform" />
-                <span className="underline decoration-sky-500/40">{bus.stops.length} Stops</span>
-              </button>
             </div>
 
-            {/* Destination */}
-            <div className="col-span-4 text-right space-y-0.5">
-              <p className="text-lg font-black text-white tracking-tight">{bus.arrivalTime}</p>
-              <p className="text-xs font-bold text-emerald-400 truncate">{bus.toCity}</p>
-              <p className="text-[10px] text-slate-400 truncate">{bus.toTerminal.split(' ')[0]}</p>
+            {/* Last Bus */}
+            <div className="space-y-1">
+              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">LAST BUS</p>
+              <p className="text-base sm:text-lg font-black text-amber-400 tracking-tight">10:00 PM</p>
             </div>
           </div>
-
-          {/* Amenities Badges & Expand Toggle Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3.5 text-[11px]">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {bus.amenities.slice(0, 3).map((amenity) => (
-                <span
-                  key={amenity}
-                  className="bg-slate-900/90 text-slate-300 px-2 py-0.5 rounded-lg border border-slate-800 font-medium text-[10px]"
-                >
-                  {amenity}
-                </span>
-              ))}
-              {bus.amenities.length > 3 && (
-                <span className="text-slate-400 font-semibold text-[10px] px-1">
-                  +{bus.amenities.length - 3}
-                </span>
-              )}
-            </div>
-
-            {/* Expand / Collapse Button */}
-            <button
-              type="button"
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-[11px] font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-2.5 py-1 rounded-lg border border-sky-500/20 transition-all flex items-center gap-1 shrink-0 ml-auto"
-              title={isExpanded ? 'Collapse extra details' : 'Expand operator contact & station stops'}
-              id={`toggle-expand-bus-${bus.id}`}
-            >
-              <span>{isExpanded ? 'Less Details' : 'More Details'}</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 text-sky-400 transition-transform duration-300 ${
-                  isExpanded ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Animated Expandable Details Section */}
-          <AnimatePresence>
-            {isExpanded && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden mb-3.5 border-t border-slate-800/80 pt-3 space-y-3"
-              >
-                {/* Operator Contact & Depot Info */}
-                <div className="bg-slate-900/90 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-800/80">
-                    <span className="font-extrabold text-slate-300 uppercase tracking-wider text-[10px] flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-sky-400" /> Operator Info
-                    </span>
-                    <span className="font-mono text-[10px] font-bold text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                      Reg: {bus.busNumber}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-[11px]">
-                    <div>
-                      <p className="text-slate-400 text-[10px]">Depot / Company</p>
-                      <p className="font-bold text-slate-200 truncate">{bus.operator}</p>
-                    </div>
-                    <div>
-                      <p className="text-slate-400 text-[10px]">Bus Model</p>
-                      <p className="font-bold text-slate-200 truncate">{bus.busModel}</p>
-                    </div>
-                  </div>
-
-                  <div className="pt-1.5 border-t border-slate-800/60 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-slate-300 text-[11px]">
-                      <PhoneCall className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      <span className="font-medium">
-                        {bus.operatorType === 'SLTB' ? 'SLTB Hotline: 1955' : 'Operator Direct: 0112-587-313'}
-                      </span>
-                    </div>
-                    <a
-                      href={bus.operatorType === 'SLTB' ? 'tel:1955' : 'tel:0112587313'}
-                      className="text-[10px] font-extrabold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30 transition-colors"
-                    >
-                      Call Operator
-                    </a>
-                  </div>
-                </div>
-
-                {/* Specific Station Stops Quick List */}
-                <div className="bg-slate-900/90 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-800/80">
-                    <span className="font-extrabold text-slate-300 uppercase tracking-wider text-[10px] flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-400" /> Key Station Stops ({bus.stops.length})
-                    </span>
-                    <button
-                      onClick={() => setShowStopsModal(true)}
-                      className="text-[10px] font-bold text-sky-400 hover:underline"
-                    >
-                      Full Schedule
-                    </button>
-                  </div>
-
-                  {/* Compact Stops Preview */}
-                  <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-[11px] scrollbar-thin">
-                    {bus.stops.map((stop, i) => (
-                      <div
-                        key={stop.stopName + i}
-                        className="flex items-center justify-between bg-slate-950/60 p-1.5 rounded-lg border border-slate-800/60"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
-                          <span className="font-bold text-slate-200 truncate">{stop.city}</span>
-                          <span className="text-[10px] text-slate-400 truncate hidden sm:inline">
-                            ({stop.stopName})
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-mono text-[10px] font-bold text-emerald-400">{stop.time}</span>
-                          <span className="text-[10px] text-slate-400">{stop.stageFareLKR} LKR</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Live GPS Track Button if Tracked */}
-                {bus.isLiveTracked && (
-                  <button
-                    onClick={() => onSelectTrack(bus)}
-                    className="w-full py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center justify-center gap-2 transition-all"
-                  >
-                    <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                    <span>Track Real-Time GPS Location on Map</span>
-                  </button>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
 
         {/* Bottom Pricing & Action Section */}
-        <div className="pt-3.5 border-t border-slate-800/80 space-y-3">
-          {/* Row 1: Fare & Seat Availability */}
+        <div className="pt-4 border-t border-slate-800/80 space-y-3.5">
+          {/* Row 1: Fare Amount & Stage Stops Button */}
           <div className="flex items-center justify-between gap-2">
             <div>
               <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block leading-tight">
-                {t('farePerSeat')}
+                FARE / SEAT
               </span>
               <div className="flex items-baseline gap-1 mt-0.5">
                 <span className="text-xs font-black text-sky-400">LKR</span>
-                <span className="text-lg font-black text-white tracking-tight">
+                <span className="text-xl font-black text-white tracking-tight">
                   {bus.priceLKR.toLocaleString()}
                 </span>
-                <span className="text-[11px] text-slate-400 font-medium">/ adult</span>
+                <span className="text-xs text-slate-400 font-medium">/ adult</span>
               </div>
             </div>
 
-            <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20 whitespace-nowrap shrink-0">
-              {bus.availableSeats} {t('seatsLeft')}
-            </span>
+            <button
+              type="button"
+              onClick={() => setShowStopsModal(true)}
+              className="text-xs font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 rounded-xl border border-sky-500/20 transition-all flex items-center gap-1.5"
+              id={`stops-btn-${bus.id}`}
+            >
+              <Info className="w-3.5 h-3.5 text-sky-400" />
+              <span>{bus.stops.length} Stage Stops</span>
+            </button>
           </div>
 
-          {/* Row 2: Action Buttons in Clean Grid */}
-          <div className="grid grid-cols-2 gap-2">
-            {onSelectTimetable ? (
-              <>
-                <button
-                  onClick={() => onSelectTimetable(bus)}
-                  className="w-full py-2.5 px-2 rounded-xl bg-sky-600/20 hover:bg-sky-500/30 text-sky-300 font-extrabold text-xs border border-sky-500/30 hover:border-sky-400 transition-all flex items-center justify-center gap-1.5 text-center min-w-0"
-                  title="View Full Timetable & Map"
-                  id={`view-times-bus-${bus.id}`}
-                >
-                  <Clock className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                  <span className="truncate">{t('viewTimetable').toUpperCase()}</span>
-                </button>
-
-                <button
-                  onClick={() => onSelectBook(bus)}
-                  className="w-full py-2.5 px-2 rounded-xl bg-[#00c88c] hover:bg-[#00b07b] text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-950/40 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-1.5 text-center min-w-0"
-                  id={`book-bus-${bus.id}`}
-                >
-                  <Ticket className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{t('bookNow').toUpperCase()}</span>
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => onSelectBook(bus)}
-                className="col-span-2 w-full py-2.5 px-3 rounded-xl bg-[#00c88c] hover:bg-[#00b07b] text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-950/40 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-1.5 text-center"
-                id={`book-bus-${bus.id}`}
-              >
-                <Ticket className="w-4 h-4 shrink-0" />
-                <span>{t('bookNow').toUpperCase()}</span>
-              </button>
-            )}
-          </div>
+          {/* Row 2: Full-Width View Timetable & Map Button */}
+          <button
+            onClick={() => (onSelectTimetable ? onSelectTimetable(bus) : onSelectBook(bus))}
+            className="w-full py-3.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-sky-950/50 transition-all flex items-center justify-center gap-2 text-center"
+            title="View Full Timetable & Map"
+            id={`view-times-bus-${bus.id}`}
+          >
+            <Clock className="w-4 h-4 text-white shrink-0" />
+            <span>VIEW FULL TIMETABLE & ROUTE MAP</span>
+          </button>
         </div>
       </div>
 
@@ -596,66 +408,71 @@ export default function RouteCard({ bus, onSelectBook, onSelectTrack, onSelectTi
 
 export function RouteCardSkeleton() {
   return (
-    <div className="bg-[#0f172a] border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between animate-pulse overflow-hidden w-full h-[360px] pointer-events-none select-none">
-      {/* Top Header Row Skeleton */}
-      <div>
-        <div className="flex items-center justify-between gap-2 mb-3">
+    <div className="relative bg-[#0f172a] border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between overflow-hidden w-full h-[360px] pointer-events-none select-none transition-all">
+      {/* Subtle Sweeping Shimmer Animation */}
+      <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-sky-400/10 via-white/10 to-transparent z-10 pointer-events-none" />
+
+      {/* Top Section */}
+      <div className="space-y-3.5">
+        {/* Header Badges & Rating Skeleton */}
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <div className="h-5 w-16 bg-slate-800/90 rounded-lg" />
-            <div className="h-5 w-20 bg-slate-800/70 rounded-lg" />
+            <div className="h-5 w-20 bg-slate-800/90 rounded-lg animate-pulse" />
+            <div className="h-5 w-24 bg-sky-950/60 border border-sky-800/30 rounded-lg animate-pulse" />
           </div>
           <div className="flex items-center gap-1">
-            <div className="h-6 w-6 bg-slate-800/80 rounded-lg" />
-            <div className="h-6 w-6 bg-slate-800/80 rounded-lg" />
-            <div className="h-6 w-10 bg-slate-800/90 rounded-lg" />
+            <div className="h-6 w-6 bg-slate-800/80 rounded-lg animate-pulse" />
+            <div className="h-6 w-6 bg-slate-800/80 rounded-lg animate-pulse" />
+            <div className="h-6 w-11 bg-slate-800/90 rounded-lg animate-pulse" />
           </div>
         </div>
 
         {/* Title & Operator Skeleton */}
-        <div className="space-y-2 mb-4">
-          <div className="h-5 w-4/5 bg-slate-800 rounded-md" />
-          <div className="h-3.5 w-3/5 bg-slate-800/60 rounded-md" />
+        <div className="space-y-2">
+          <div className="h-5 w-4/5 bg-slate-800/90 rounded-md animate-pulse" />
+          <div className="h-3.5 w-3/5 bg-slate-800/60 rounded-md animate-pulse" />
         </div>
 
-        {/* Time Schedule Box Skeleton */}
-        <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3.5 mb-3.5 flex items-center justify-between">
-          <div className="space-y-1.5">
-            <div className="h-6 w-16 bg-slate-800 rounded" />
-            <div className="h-3 w-14 bg-slate-800/60 rounded" />
+        {/* Schedule Time Container Skeleton */}
+        <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between shadow-inner">
+          <div className="space-y-1">
+            <div className="h-6 w-16 bg-slate-800/90 rounded animate-pulse" />
+            <div className="h-3 w-14 bg-slate-800/60 rounded animate-pulse" />
           </div>
-          <div className="flex flex-col items-center gap-1.5 px-2">
-            <div className="h-3 w-12 bg-slate-800/80 rounded" />
-            <div className="h-1.5 w-16 bg-slate-800 rounded-full" />
-            <div className="h-3 w-14 bg-slate-800/60 rounded" />
+          <div className="flex flex-col items-center gap-1 px-2">
+            <div className="h-3 w-12 bg-slate-800/80 rounded animate-pulse" />
+            <div className="h-1.5 w-16 bg-slate-800/90 rounded-full animate-pulse" />
+            <div className="h-3 w-14 bg-slate-800/60 rounded animate-pulse" />
           </div>
-          <div className="space-y-1.5 text-right flex flex-col items-end">
-            <div className="h-6 w-16 bg-slate-800 rounded" />
-            <div className="h-3 w-14 bg-slate-800/60 rounded" />
+          <div className="space-y-1 text-right flex flex-col items-end">
+            <div className="h-6 w-16 bg-slate-800/90 rounded animate-pulse" />
+            <div className="h-3 w-14 bg-slate-800/60 rounded animate-pulse" />
           </div>
         </div>
 
-        {/* Amenities Skeleton */}
-        <div className="flex items-center justify-between gap-1.5 mb-3.5">
+        {/* Amenities & Availability Pill Skeleton */}
+        <div className="flex items-center justify-between gap-1.5">
           <div className="flex items-center gap-1.5">
-            <div className="h-4 w-16 bg-slate-800/80 rounded-lg" />
-            <div className="h-4 w-20 bg-slate-800/80 rounded-lg" />
-            <div className="h-4 w-14 bg-slate-800/60 rounded-lg" />
+            <div className="h-4 w-14 bg-slate-800/80 rounded-md animate-pulse" />
+            <div className="h-4 w-16 bg-slate-800/80 rounded-md animate-pulse" />
+            <div className="h-4 w-12 bg-slate-800/60 rounded-md animate-pulse" />
           </div>
-          <div className="h-5 w-20 bg-slate-800/90 rounded-lg ml-auto" />
+          <div className="h-5 w-24 bg-emerald-950/40 border border-emerald-800/30 rounded-lg animate-pulse" />
         </div>
       </div>
 
-      {/* Bottom Pricing & Action Buttons Skeleton */}
-      <div className="border-t border-slate-800/80 pt-3 space-y-3">
+      {/* Bottom Pricing & CTA Skeleton */}
+      <div className="border-t border-slate-800/80 pt-3 space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="h-5 w-28 bg-slate-800 rounded" />
-          <div className="h-5 w-20 bg-slate-800/80 rounded-lg" />
+          <div className="h-5 w-28 bg-slate-800/90 rounded animate-pulse" />
+          <div className="h-5 w-20 bg-slate-800/70 rounded-lg animate-pulse" />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <div className="h-9 w-full bg-slate-800/80 rounded-xl" />
-          <div className="h-9 w-full bg-slate-800/90 rounded-xl" />
+          <div className="h-9 w-full bg-slate-800/80 rounded-xl animate-pulse" />
+          <div className="h-9 w-full bg-slate-800/90 rounded-xl animate-pulse" />
         </div>
       </div>
     </div>
   );
 }
+

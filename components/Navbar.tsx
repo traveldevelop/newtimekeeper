@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import {
   Bus,
-  MapPin,
   Clock,
   Ticket,
   AlertTriangle,
@@ -23,9 +22,12 @@ import {
   Globe,
   ChevronDown,
   Check,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage, Language } from '@/lib/LanguageContext';
+import { useTheme } from '@/lib/ThemeContext';
 
 interface NavbarProps {
   activeTab: 'home' | 'routes' | 'tracking' | 'tickets' | 'delays' | 'operators' | 'fares' | 'about' | 'contact' | 'privacy' | 'timetable';
@@ -47,6 +49,7 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
 
   const handleNav = (tab: 'home' | 'routes' | 'tracking' | 'tickets' | 'delays' | 'operators' | 'fares' | 'about' | 'contact' | 'privacy') => {
     setActiveTab(tab);
@@ -62,7 +65,7 @@ export default function Navbar({
   return (
     <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-slate-100 shadow-lg">
       {/* Top Advisory Bar */}
-      <div className="bg-gradient-to-r from-emerald-700 via-sky-700 to-indigo-800 text-xs py-1.5 px-4 text-white font-medium flex justify-between items-center overflow-x-auto whitespace-nowrap">
+      <div className="top-advisory-bar bg-gradient-to-r from-emerald-700 via-sky-700 to-indigo-800 text-xs py-1.5 px-4 text-white font-medium flex justify-between items-center overflow-x-auto whitespace-nowrap">
         <div className="flex items-center gap-2">
           <span className="bg-emerald-500/30 text-emerald-200 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border border-emerald-400/30">
             {t('ntcVerified')}
@@ -109,59 +112,47 @@ export default function Navbar({
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1.5">
             <button
               onClick={() => handleNav('home')}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-sm transition-all flex items-center gap-2 ${
                 activeTab === 'home'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                  ? 'bg-sky-600 text-white font-bold shadow-md shadow-sky-600/25 border border-sky-400/40'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/80 font-medium'
               }`}
               id="nav-home-btn"
             >
-              <Bus className="w-4 h-4" /> {t('navHome')}
+              <Bus className="w-4 h-4 shrink-0" /> {t('navHome')}
             </button>
 
             <button
               onClick={() => handleNav('routes')}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-sm transition-all flex items-center gap-2 ${
                 activeTab === 'routes'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                  ? 'bg-sky-600 text-white font-bold shadow-md shadow-sky-600/25 border border-sky-400/40'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/80 font-medium'
               }`}
               id="nav-routes-btn"
             >
-              <Search className="w-4 h-4" /> {t('navRoutes')}
-            </button>
-
-            <button
-              onClick={() => handleNav('tracking')}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                activeTab === 'tracking'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
-              }`}
-              id="nav-tracking-btn"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              {t('navTracking')}
+              <Search className="w-4 h-4 shrink-0" /> {t('navRoutes')}
             </button>
 
             <button
               onClick={() => handleNav('delays')}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 relative ${
+              className={`px-3.5 py-2 rounded-xl text-sm transition-all flex items-center gap-2 relative ${
                 activeTab === 'delays'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                  ? 'bg-sky-600 text-white font-bold shadow-md shadow-sky-600/25 border border-sky-400/40'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/80 font-medium'
               }`}
               id="nav-delays-btn"
             >
-              <AlertTriangle className="w-4 h-4 text-amber-400" /> {t('navDelays')}
+              <AlertTriangle className={`w-4 h-4 shrink-0 ${activeTab === 'delays' ? 'text-amber-200' : 'text-amber-400'}`} /> {t('navDelays')}
               {activeDelaysCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                <span className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                  activeTab === 'delays'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                }`}>
                   {activeDelaysCount}
                 </span>
               )}
@@ -169,14 +160,14 @@ export default function Navbar({
 
             <button
               onClick={() => handleNav('fares')}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-sm transition-all flex items-center gap-2 ${
                 activeTab === 'fares'
-                  ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                  ? 'bg-emerald-600 text-white font-bold shadow-md shadow-emerald-600/25 border border-emerald-400/40'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/80 font-medium'
               }`}
               id="nav-fares-btn"
             >
-              <DollarSign className="w-4 h-4 text-emerald-400" /> {t('navFares')}
+              <DollarSign className={`w-4 h-4 shrink-0 ${activeTab === 'fares' ? 'text-emerald-100' : 'text-emerald-400'}`} /> {t('navFares')}
             </button>
           </nav>
 
@@ -230,6 +221,21 @@ export default function Navbar({
               </AnimatePresence>
             </div>
 
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 text-amber-400 border border-slate-700 transition-all flex items-center justify-center shadow-sm focus:outline-none group"
+              title={theme === 'dark' ? t('themeLight') : t('themeDark')}
+              id="theme-toggle-desktop-btn"
+              aria-label="Toggle Light/Dark Theme"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-300 group-hover:rotate-45 transition-transform" />
+              ) : (
+                <Moon className="w-4 h-4 text-sky-400 group-hover:-rotate-12 transition-transform" />
+              )}
+            </button>
+
             <button
               onClick={onOpenAiAssistant}
               className="px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white text-xs font-semibold shadow-md flex items-center gap-2 border border-indigo-400/30 transition-all hover:scale-105"
@@ -249,6 +255,21 @@ export default function Navbar({
 
           {/* Mobile Menu Toggle & Language Button */}
           <div className="md:hidden flex items-center gap-2">
+            {/* Theme Toggle Button on Mobile Bar */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg bg-slate-800 text-amber-400 border border-slate-700 focus:outline-none flex items-center justify-center"
+              title={theme === 'dark' ? t('themeLight') : t('themeDark')}
+              id="theme-toggle-mobile-btn"
+              aria-label="Toggle Light/Dark Theme"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-sky-400" />
+              )}
+            </button>
+
             {/* Quick Language Toggle on Mobile Bar */}
             <div className="flex bg-slate-800 p-0.5 rounded-lg border border-slate-700 text-[11px] font-bold">
               {languages.map((lang) => (
@@ -322,61 +343,47 @@ export default function Navbar({
 
             <button
               onClick={() => handleNav('home')}
-              className={`w-full text-left px-4 py-3 rounded-xl font-medium flex items-center justify-between text-sm ${
+              className={`w-full text-left px-4 py-3 rounded-xl font-semibold flex items-center justify-between text-sm transition-all ${
                 activeTab === 'home'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 bg-slate-800/60'
+                  ? 'bg-sky-600 text-white font-bold border border-sky-400/40 shadow-md'
+                  : 'text-slate-300 bg-slate-800/60 hover:bg-slate-800'
               }`}
             >
-              <span className="flex items-center gap-2">
-                <Bus className="w-4 h-4" /> {t('navHome')}
+              <span className="flex items-center gap-2.5">
+                <Bus className="w-4 h-4 shrink-0" /> {t('navHome')}
               </span>
-              <ChevronRight className="w-4 h-4 text-slate-500" />
+              <ChevronRight className={`w-4 h-4 ${activeTab === 'home' ? 'text-white' : 'text-slate-500'}`} />
             </button>
 
             <button
               onClick={() => handleNav('routes')}
-              className={`w-full text-left px-4 py-3 rounded-xl font-medium flex items-center justify-between text-sm ${
+              className={`w-full text-left px-4 py-3 rounded-xl font-semibold flex items-center justify-between text-sm transition-all ${
                 activeTab === 'routes'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 bg-slate-800/60'
+                  ? 'bg-sky-600 text-white font-bold border border-sky-400/40 shadow-md'
+                  : 'text-slate-300 bg-slate-800/60 hover:bg-slate-800'
               }`}
             >
-              <span className="flex items-center gap-2">
-                <Search className="w-4 h-4" /> {t('navRoutes')}
+              <span className="flex items-center gap-2.5">
+                <Search className="w-4 h-4 shrink-0" /> {t('navRoutes')}
               </span>
-              <ChevronRight className="w-4 h-4 text-slate-500" />
-            </button>
-
-            <button
-              onClick={() => handleNav('tracking')}
-              className={`w-full text-left px-4 py-3 rounded-xl font-medium flex items-center justify-between text-sm ${
-                activeTab === 'tracking'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 bg-slate-800/60'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-400" /> {t('navTracking')}
-              </span>
-              <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">
-                {t('live')}
-              </span>
+              <ChevronRight className={`w-4 h-4 ${activeTab === 'routes' ? 'text-white' : 'text-slate-500'}`} />
             </button>
 
             <button
               onClick={() => handleNav('delays')}
-              className={`w-full text-left px-4 py-3 rounded-xl font-medium flex items-center justify-between text-sm ${
+              className={`w-full text-left px-4 py-3 rounded-xl font-semibold flex items-center justify-between text-sm transition-all ${
                 activeTab === 'delays'
-                  ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40'
-                  : 'text-slate-300 bg-slate-800/60'
+                  ? 'bg-sky-600 text-white font-bold border border-sky-400/40 shadow-md'
+                  : 'text-slate-300 bg-slate-800/60 hover:bg-slate-800'
               }`}
             >
-              <span className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400" /> {t('navDelays')}
+              <span className="flex items-center gap-2.5">
+                <AlertTriangle className={`w-4 h-4 shrink-0 ${activeTab === 'delays' ? 'text-amber-200' : 'text-amber-400'}`} /> {t('navDelays')}
               </span>
               {activeDelaysCount > 0 && (
-                <span className="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded text-xs font-bold">
+                <span className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
+                  activeTab === 'delays' ? 'bg-amber-400 text-slate-950' : 'bg-amber-500/20 text-amber-300'
+                }`}>
                   {activeDelaysCount} {t('active')}
                 </span>
               )}
@@ -384,16 +391,16 @@ export default function Navbar({
 
             <button
               onClick={() => handleNav('fares')}
-              className={`w-full text-left px-4 py-3 rounded-xl font-medium flex items-center justify-between text-sm ${
+              className={`w-full text-left px-4 py-3 rounded-xl font-semibold flex items-center justify-between text-sm transition-all ${
                 activeTab === 'fares'
-                  ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
-                  : 'text-slate-300 bg-slate-800/60'
+                  ? 'bg-emerald-600 text-white font-bold border border-emerald-400/40 shadow-md'
+                  : 'text-slate-300 bg-slate-800/60 hover:bg-slate-800'
               }`}
             >
-              <span className="flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-emerald-400" /> {t('navFares')}
+              <span className="flex items-center gap-2.5">
+                <DollarSign className={`w-4 h-4 shrink-0 ${activeTab === 'fares' ? 'text-emerald-100' : 'text-emerald-400'}`} /> {t('navFares')}
               </span>
-              <ChevronRight className="w-4 h-4 text-slate-500" />
+              <ChevronRight className={`w-4 h-4 ${activeTab === 'fares' ? 'text-white' : 'text-slate-500'}`} />
             </button>
 
             {/* Quick Links Group */}

@@ -159,6 +159,21 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const bgImages = [
+    '/images/sri_lanka_provincial_bus.jpg',
+    '/images/sltb_red_bus.jpg',
+    '/images/sri_lanka_luxury_bus.jpg',
+    'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1600',
+  ];
+  const [bgSlideIndex, setBgSlideIndex] = useState(0);
+
+  useEffect(() => {
+    const bgTimer = setInterval(() => {
+      setBgSlideIndex((prev) => (prev + 1) % bgImages.length);
+    }, 7000);
+    return () => clearInterval(bgTimer);
+  }, [bgImages.length]);
+
   const handleTabChange = (tab: 'home' | 'routes' | 'tracking' | 'tickets' | 'delays' | 'operators' | 'fares' | 'about' | 'contact' | 'privacy' | 'timetable') => {
     if (tab === 'tickets') {
       setShowTicketsModal(true);
@@ -169,7 +184,25 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-sky-500 selection:text-slate-950">
+    <div className="relative min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-sky-500 selection:text-slate-950 overflow-x-hidden">
+      {/* Global Fixed Site Background Image Overlay */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-35 dark:opacity-40">
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={bgSlideIndex}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 1.2, ease: 'easeInOut' }}
+            src={bgImages[bgSlideIndex]}
+            alt="Sri Lanka Bus Transit Background"
+            className="w-full h-full object-cover object-center filter saturate-130 brightness-105 transform-gpu transition-all"
+            referrerPolicy="no-referrer"
+          />
+        </AnimatePresence>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/60 to-slate-950/85" />
+      </div>
+
       {/* Header Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -181,7 +214,7 @@ export default function Home() {
       />
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         <AnimatePresence mode="wait">
           {/* TAB 1: HOME PAGE OVERVIEW */}
           {activeTab === 'home' && (
@@ -233,11 +266,11 @@ export default function Home() {
 
                   <div className="flex items-center gap-3">
                     <div className="p-3 bg-indigo-500/20 text-indigo-400 rounded-2xl border border-indigo-500/30">
-                      <Ticket className="w-6 h-6" />
+                      <Bus className="w-6 h-6" />
                     </div>
                     <div>
-                      <p className="text-xl sm:text-2xl font-black text-white">Instant</p>
-                      <p className="text-xs text-slate-400 font-medium">E-Pass & QR Boarding</p>
+                      <p className="text-xl sm:text-2xl font-black text-white">1,250+</p>
+                      <p className="text-xs text-slate-400 font-medium">Total Buses</p>
                     </div>
                   </div>
                 </div>
@@ -399,7 +432,7 @@ export default function Home() {
                   </div>
 
                   {/* Grid of Featured Routes */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {featuredRoutes.length > 0 ? (
                       featuredRoutes.map((bus) => (
                         <RouteCard
