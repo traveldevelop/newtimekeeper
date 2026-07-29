@@ -65,17 +65,33 @@ html.light-mode [class*="bg-[#030712]"] {
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
 }
 
-/* Clear Dark Gradients on Banners (PlayStore, Fleet Slider, Fares, Delays, etc.) */
-html.light-mode [class*="bg-gradient-to-r"][class*="slate-900"],
-html.light-mode [class*="bg-gradient-to-r"][class*="slate-950"],
-html.light-mode [class*="bg-gradient-to-r"][class*="indigo-950"],
-html.light-mode [class*="bg-gradient-to-r"][class*="emerald-950"],
-html.light-mode [class*="bg-gradient-to-br"][class*="slate-950"] {
+/* Clear Dark Gradients on Banners (PlayStore, Fleet Slider, Fares, AI Language Banner, etc.) */
+html.light-mode [class*="bg-gradient-to"][class*="slate-900"],
+html.light-mode [class*="bg-gradient-to"][class*="slate-950"],
+html.light-mode [class*="bg-gradient-to"][class*="indigo-950"],
+html.light-mode [class*="bg-gradient-to"][class*="emerald-950"],
+html.light-mode [class*="bg-gradient-to"][class*="blue-950"],
+html.light-mode [class*="bg-gradient-to"][class*="sky-950"] {
   background-image: none !important;
   background-color: #ffffff !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* AI Assistant Language Banner Light Mode Custom Contrast */
+html.light-mode .ai-language-banner {
+  background-image: linear-gradient(to bottom right, #f0f9ff, #e0f2fe) !important;
+  background-color: #f0f9ff !important;
+  border-color: #bae6fd !important;
+}
+
+html.light-mode .ai-language-banner h4 {
+  color: #0369a1 !important;
+}
+
+html.light-mode .ai-language-banner p {
+  color: #0c4a6e !important;
 }
 
 /* Inner Overlay Gradients on Photos/Cards (Softened for Light Mode) */

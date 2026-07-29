@@ -19,7 +19,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 
 const HERO_SLIDES = [
   {
-    url: '/images/sri_lanka_provincial_bus.jpg',
+    url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=1600',
     title: 'Central Highlands Waterfall & Mountain Pass Express',
     subtitle: 'Kandy - Ella - Nuwara Eliya Scenic Mountain Highway',
   },
@@ -34,7 +34,7 @@ const HERO_SLIDES = [
     subtitle: 'Colombo - Galle - Matara Highway Service',
   },
   {
-    url: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1600',
+    url: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1600',
     title: 'Ramboda & Laxapana Waterfall Luxury Express Coach',
     subtitle: 'Colombo - Hatton - Ella Scenic Rainforest Waterfall Route',
   },

@@ -198,7 +198,7 @@ export const SRI_LANKAN_BUS_TYPES: SriLankanBusTypeInfo[] = [
     categoryTag: 'Commercial Trunk Routes',
     badgeColor: 'bg-emerald-500 text-slate-950',
     accentColor: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10',
-    imageUrl: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1600',
+    imageUrl: '/images/sri_lanka_night_coach.jpg',
     description:
       'Scheduled express air-conditioned coaches operating along primary trunk corridors (e.g. Colombo–Kandy, Colombo–Galle, Colombo–Puttalam). Features reserved seating, onboard audio/video entertainment, and limited stage stops.',
     keyFeatures: ['Continuous Air Conditioning', 'Numbered Reserved Seats', 'Limited Express Stops', 'Onboard TV & Music System', 'High Frequency Departures'],
@@ -213,7 +213,7 @@ export const SRI_LANKAN_BUS_TYPES: SriLankanBusTypeInfo[] = [
     categoryTag: 'SLTB National Carrier',
     badgeColor: 'bg-blue-600 text-white',
     accentColor: 'text-blue-400 border-blue-500/40 bg-blue-500/10',
-    imageUrl: '/images/sltb_red_bus.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1600',
     description:
       'Government Sri Lanka Transport Board air-conditioned luxury buses operating long-distance inter-provincial routes with regulated government fares and high reliability.',
     keyFeatures: ['Air Conditioning', 'High-Back Reclining Seats', 'Regulated SLTB Fares', 'Inter-Provincial Direct Service', 'Scheduled Timetable'],
@@ -243,7 +243,7 @@ export const SRI_LANKAN_BUS_TYPES: SriLankanBusTypeInfo[] = [
     categoryTag: 'National Carrier Deluxe',
     badgeColor: 'bg-rose-500 text-white',
     accentColor: 'text-rose-400 border-rose-500/40 bg-rose-500/10',
-    imageUrl: '/images/sltb_red_bus.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?q=80&w=1600',
     description:
       'State-managed Sri Lanka Transport Board (SLTB) deluxe inter-provincial buses. Designed for comfortable long-distance road travel with cushioned high-back seats.',
     keyFeatures: ['Cushioned High-Back Seats', 'Government Regulated Fares', 'Semi-Express Rapid Transit', 'Direct Inter-Provincial Routes', 'Reliable Scheduled Timetable'],
@@ -273,7 +273,7 @@ export const SRI_LANKAN_BUS_TYPES: SriLankanBusTypeInfo[] = [
     categoryTag: 'Inter-Provincial Private',
     badgeColor: 'bg-amber-500 text-slate-950',
     accentColor: 'text-amber-400 border-amber-500/40 bg-amber-500/10',
-    imageUrl: '/images/sri_lanka_provincial_bus.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1509749837427-ac94a2553d0e?q=80&w=1600',
     description:
       'Vibrant private intercity coaches featuring distinctive colorful artwork, musical systems, and semi-express stopping schedules connecting major provincial towns across the island.',
     keyFeatures: ['Vibrant Exterior Art & Livery', 'Sound System & Video Screens', 'Semi-Express Stopping Pattern', 'High Frequency Operations', 'Curtains & Wide Windows'],

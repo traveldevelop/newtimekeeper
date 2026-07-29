@@ -160,10 +160,10 @@ export default function Home() {
   };
 
   const bgImages = [
-    '/images/sri_lanka_provincial_bus.jpg',
+    'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=1600',
     '/images/sltb_red_bus.jpg',
     '/images/sri_lanka_luxury_bus.jpg',
-    'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1600',
+    'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1600',
   ];
   const [bgSlideIndex, setBgSlideIndex] = useState(0);
 
